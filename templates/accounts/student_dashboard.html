@@ -2,110 +2,17 @@
 {% block title %}Student Dashboard{% endblock %}
 
 {% block content %}
-<style>
-    
-    .dashboard-header {
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-    
-    .role-badge {
-        display: inline-block;
-        background-color: var(--primary);
-        color: white;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        margin-top: 0.5rem;
-    }
-
-    .action-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr; 
-        gap: 1rem;
-        margin-top: 2rem;
-    }
-
-    .action-card {
-        background-color: #FCFAFA;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 1.5rem 1rem;
-        text-align: center;
-        text-decoration: none;
-        color: var(--text-main);
-        transition: all 0.3s ease;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .action-card:hover {
-        background-color: white;
-        border-color: var(--primary);
-        box-shadow: 0 6px 15px rgba(201, 108, 95, 0.15);
-        transform: translateY(-3px);
-    }
-
-    .action-icon {
-        font-size: 2rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .action-title {
-        font-weight: 600;
-        color: var(--primary);
-        margin-bottom: 0.2rem;
-    }
-
-    .action-subtitle {
-        font-size: 0.75rem;
-        color: var(--text-muted);
-    }
-</style>
-
-<div class="dashboard-header">
-    <h2 style="margin-bottom: 0.2rem;">Student Dashboard</h2>
-    <p style="margin-top: 0; color: var(--text-muted);">{{ user.email }}</p>
-    <span class="role-badge">Student</span>
-</div>
-
+<h2>Student Dashboard</h2>
+<p style="text-align: center; margin-bottom: 2rem;">
+    Welcome, <strong>{{ user.first_name }} {{ user.last_name }}</strong> ({{ user.email }})<br>
+    Role: <strong>Student</strong>
+</p>
 <hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;">
-
-<h3 style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 0;">Welcome back, {{ user.first_name }}!</h3>
-<p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem;">What would you like to do today?</p>
-
-<div class="action-grid">
-    <!-- Search Rooms Card -->
-    <a href="#" class="action-card">
-        <div class="action-icon">🔍</div>
-        <div class="action-title">Search Rooms</div>
-        <div class="action-subtitle">Module 3 (Coming Soon)</div>
-    </a>
-
-    <!-- Favorites Card -->
-    <a href="#" class="action-card">
-        <div class="action-icon">❤️</div>
-        <div class="action-title">My Favorites</div>
-        <div class="action-subtitle">Coming Soon</div>
-    </a>
-
-    <!-- Inquiries Card -->
-    <a href="#" class="action-card">
-        <div class="action-icon">✉️</div>
-        <div class="action-title">My Inquiries</div>
-        <div class="action-subtitle">Module 5 (Coming Soon)</div>
-    </a>
-
-    <!-- Profile Card -->
-    <a href="{% url 'profile_view' %}" class="action-card">
-        <div class="action-icon">👤</div>
-        <div class="action-title">My Profile</div>
-        <div class="action-subtitle">View & Edit</div>
-    </a>
-</div>
+<h3 style="color: var(--primary);">Quick Links</h3>
+<ul>
+    <li style="margin-bottom: 0.8rem;"><a href="#">Search Rooms</a> (Coming in Module 3)</li>
+    <li style="margin-bottom: 0.8rem;"><a href="#">My Favorites</a> (Coming soon)</li>
+    <li style="margin-bottom: 0.8rem;"><a href="#">My Inquiries</a> (Coming in Module 5)</li>
+    <li style="margin-bottom: 0.8rem;"><a href="{% url 'profile_view' %}">View My Profile</a></li>
+</ul>
 {% endblock %}
