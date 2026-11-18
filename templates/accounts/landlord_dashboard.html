@@ -1,0 +1,18 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Landlord Dashboard{% endblock %}
+
+{% block content %}
+<h2>Landlord Dashboard</h2>
+<p style="text-align: center; margin-bottom: 2rem;">
+    Welcome, <strong>{{ user.first_name }} {{ user.last_name }}</strong> ({{ user.email }})<br>
+    Role: <strong>Landlord</strong><br>
+    Verification Status: <strong style="color: var(--primary);">{{ user.landlord_profile.verification_status }}</strong>
+</p>
+<hr style="border: 0; border-top: 1px solid var(--border); margin: 2rem 0;">
+<h3 style="color: var(--primary);">Quick Links</h3>
+<ul>
+    <li style="margin-bottom: 0.8rem;"><a href="#">Manage Properties</a> (Coming in Module 2)</li>
+    <li style="margin-bottom: 0.8rem;"><a href="#">View Inquiries</a> (Coming in Module 5)</li>
+    <li style="margin-bottom: 0.8rem;"><a href="{% url 'profile_view' %}">View My Profile</a></li>
+</ul>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Register — DormSweetDorm{% endblock %}
+
+{% block content %}
+<h2>Create an Account</h2>
+<form method="post" id="registration-form">
+    {% csrf_token %}
+    
+    <!-- Basic Info -->
+    {{ form.email.errors }}
+    <p><label>Email:</label> {{ form.email }}</p>
+    
+    {{ form.username.errors }}
+    <p><label>Username:</label> {{ form.username }}</p>
+    
+    {{ form.first_name.errors }}
+    <p><label>First Name:</label> {{ form.first_name }}</p>
+    
+    {{ form.last_name.errors }}
+    <p><label>Last Name:</label> {{ form.last_name }}</p>
+    
+    {{ form.phone.errors }}
+    <p><label>Phone Number (optional):</label> {{ form.phone }}</p>
+
+    <!-- Role Selection -->
+    {{ form.role.errors }}
+    <p><label>I am a:</label> {{ form.role }}</p>
+
+    <!-- Student Fields -->
+    <div id="student-fields">
+        {{ form.student_number.errors }}
+        <p><label>CIT-U Student Number:</label> {{ form.student_number }}</p>
+        
+        {{ form.course.errors }}
+        <p><label>Course:</label> {{ form.course }}</p>
+        
+        {{ form.year_level.errors }}
+        <p><label>Year Level:</label> {{ form.year_level }}</p>
+    </div>
+
+    <!-- Landlord Fields -->
+    <div id="landlord-fields" style="display: none;">
+        {{ form.business_name.errors }}
+        <p><label>Business / Boarding House Name:</label> {{ form.business_name }}</p>
+    </div>
+
+    <!-- Password -->
+    {{ form.password1.errors }}
+    <p><label>Password:</label> {{ form.password1 }}</p>
+    
+    {{ form.password2.errors }}
+    <p><label>Password confirmation:</label> {{ form.password2 }}</p>
+
+    <button type="submit">Register</button>
+</form>
+<p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+    Already have an account? <a href="{% url 'login' %}">Login here</a>.
+</p>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleRadios = document.querySelectorAll('input[name="role"]');
+        const studentDiv = document.getElementById('student-fields');
+        const landlordDiv = document.getElementById('landlord-fields');
+
+        function toggleFields() {
+            const selectedRole = document.querySelector('input[name="role"]:checked').value;
+            if (selectedRole === 'Student') {
+                studentDiv.style.display = 'block';
+                landlordDiv.style.display = 'none';
+            } else {
+                studentDiv.style.display = 'none';
+                landlordDiv.style.display = 'block';
+            }
+        }
+
+        
+        roleRadios.forEach(radio => {
+            radio.addEventListener('change', toggleFields);
+        });
+
+        
+        toggleFields();
+    });
+</script>
+{% endblock %}
