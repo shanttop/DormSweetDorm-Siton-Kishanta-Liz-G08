@@ -58,14 +58,20 @@
             letter-spacing: 0.5px;
         }
 
-        /* Main Container */
+        /* Main Container - Widened to 1100px for all pages */
         .container { 
-            max-width: 500px; 
+            max-width: 1100px; /* Changed from 500px to 1100px */
             margin: 4rem auto; 
             background: var(--card-bg); 
             padding: 2.5rem; 
             border-radius: 12px; 
-            box-shadow: 0 8px 24px rgba(201, 108, 95, 0.1); /* Soft nude red shadow */
+            box-shadow: 0 8px 24px rgba(201, 108, 95, 0.1);
+        }
+
+        /* Keep login/register forms narrow inside the wide container */
+        form:not(.search-form) {
+            max-width: 500px;
+            margin: 0 auto;
         }
 
         h2 {
@@ -175,7 +181,8 @@
 <body>
     <nav>
         <div>
-            <a href="/" class="brand">DormSweetDorm</a>
+            <!-- Logo now redirects to dashboard if logged in -->
+            <a href="{% if user.is_authenticated %}{% url 'dashboard_redirect' %}{% else %}/{% endif %}" class="brand">DormSweetDorm</a>
         </div>
         <div>
             {% if user.is_authenticated %}
