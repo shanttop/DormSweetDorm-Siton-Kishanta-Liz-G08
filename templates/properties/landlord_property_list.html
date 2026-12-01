@@ -1,0 +1,28 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Properties — DormSweetDorm{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h2>My Properties</h2>
+    <a href="{% url 'add_boarding_house' %}" style="background: var(--primary); color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">+ Add Property</a>
+</div>
+<hr>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+    {% for house in houses %}
+    <div class="action-card" style="text-align: left;">
+        <h3 style="color: var(--primary); margin-top: 0;">{{ house.house_name }}</h3>
+        <p><strong>Address:</strong> {{ house.address }}, {{ house.barangay }}</p>
+        <p><strong>Status:</strong> {{ house.status }}</p>
+        
+        <div style="margin-top: 15px; display: flex; gap: 15px; border-top: 1px solid var(--border); padding-top: 10px;">
+            <a href="{% url 'manage_house_rooms' house.id %}" style="color: var(--primary); font-weight: bold; text-decoration: none;">Manage Rooms</a>
+            <a href="{% url 'edit_boarding_house' house.id %}" style="color: var(--text-muted); text-decoration: none;">Edit</a>
+            <a href="{% url 'delete_boarding_house' house.id %}" style="color: red; text-decoration: none;">Delete</a>
+        </div>
+    </div>
+    {% empty %}
+    <p>You haven't added any boarding houses yet.</p>
+    {% endfor %}
+</div>
+<p style="margin-top: 2rem;"><a href="{% url 'dashboard_redirect' %}">&larr; Back to Dashboard</a></p>
+{% endblock %}

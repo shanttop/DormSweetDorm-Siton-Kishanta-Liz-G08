@@ -1,0 +1,36 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Manage Rooms — DormSweetDorm{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h2>Rooms in {{ house.house_name }}</h2>
+    <a href="{% url 'add_room' house.id %}" style="background: var(--primary); color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">+ Add Room</a>
+</div>
+<hr>
+<ul style="padding: 0;">
+    {% for room in rooms %}
+    <li style="margin-bottom: 1rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; list-style: none; background: #FCFAFA;">
+        <div style="display: flex; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: var(--primary);">{{ room.room_name }}</h3>
+                <p style="margin: 5px 0;">Price: ₱{{ room.monthly_price }} / month | Capacity: {{ room.capacity }} | Status: {{ room.status }}</p>
+                <p style="margin: 5px 0;"><strong>Amenities:</strong> 
+                    {% for amenity in room.amenities.all %}
+                        {{ amenity.amenity_name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        None
+                    {% endfor %}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <a href="{% url 'edit_room' room.id %}" style="color: var(--text-muted); text-decoration: none; display: block; margin-bottom: 5px;">Edit</a>
+                <a href="{% url 'delete_room' room.id %}" style="color: red; text-decoration: none; display: block;">Delete</a>
+            </div>
+        </div>
+    </li>
+    {% empty %}
+    <p>No rooms added to this house yet.</p>
+    {% endfor %}
+</ul>
+<p style="margin-top: 2rem;"><a href="{% url 'landlord_property_list' %}">&larr; Back to Properties</a></p>
+{% endblock %}
