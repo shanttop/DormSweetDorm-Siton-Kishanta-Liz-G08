@@ -1,0 +1,74 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Search Rooms — DormSweetDorm{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h2>Find a Room</h2>
+    <a href="{% url 'student_dashboard' %}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Dashboard</a>
+</div>
+<hr>
+
+<div style="display: grid; grid-template-columns: 1fr 3fr; gap: 2rem;">
+    <!-- Sidebar Filters -->
+    <div style="background: #FCFAFA; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
+        <h3 style="margin-top: 0; color: var(--primary);">Filters</h3>
+        <form method="get">
+            <div style="margin-bottom: 1rem;">
+                <label style="font-weight: 600;">Search</label>
+                <input type="text" name="q" value="{{ query }}" placeholder="Room or House name..." style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 5px;">
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="font-weight: 600;">Barangay</label>
+                <input type="text" name="barangay" value="{{ barangay }}" placeholder="e.g., Lahug" style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 5px;">
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="font-weight: 600;">Max Price (₱)</label>
+                <input type="number" name="max_price" value="{{ max_price }}" placeholder="e.g., 5000" style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 5px;">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="font-weight: 600;">Amenities</label>
+                <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 5px;">
+                    {% for amenity in amenities %}
+                    <label style="display: flex; align-items: center; font-weight: normal; cursor: pointer;">
+                        <input type="checkbox" name="amenities" value="{{ amenity.id }}" {% if amenity.id in selected_amenities %}checked{% endif %} style="width: auto; margin-right: 8px;">
+                        {{ amenity.amenity_name }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" style="width: 100%;">Apply Filters</button>
+            <a href="{% url 'search_rooms' %}" style="display: block; text-align: center; margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);">Clear Filters</a>
+        </form>
+    </div>
+
+    <!-- Results -->
+    <div>
+        <h3 style="margin-top: 0;">Available Rooms ({{ rooms.count }})</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            {% for room in rooms %}
+            <div class="action-card" style="text-align: left; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 0.5rem;">{{ room.room_name }}</h3>
+                    <p style="font-size: 0.9rem; margin: 0 0 0.5rem 0;"><strong>House:</strong> {{ room.house.house_name }}</p>
+                    <p style="font-size: 0.9rem; margin: 0 0 0.5rem 0;"><strong>Location:</strong> {{ room.house.barangay }}</p>
+                    <p style="font-size: 1.2rem; font-weight: bold; color: var(--text-main); margin: 1rem 0;">₱{{ room.monthly_price }} <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">/ month</span></p>
+                </div>
+                <div>
+                    <a href="#" style="display: block; text-align: center; background: var(--primary); color: white; padding: 8px; border-radius: 5px; text-decoration: none; font-size: 0.9rem;">View Details</a>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: span 2; text-align: center; padding: 3rem; background: #FCFAFA; border-radius: 8px;">
+                <p style="font-size: 1.2rem; color: var(--text-muted);">No rooms found matching your criteria.</p>
+                <p style="font-size: 0.9rem;">Try adjusting your filters or search terms.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
