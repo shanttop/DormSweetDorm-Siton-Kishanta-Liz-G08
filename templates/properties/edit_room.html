@@ -1,0 +1,12 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Edit Room — DormSweetDorm{% endblock %}
+
+{% block content %}
+<h2>Edit {{ room.room_name }}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Changes</button>
+</form>
+<p style="text-align: center; margin-top: 1rem;"><a href="{% url 'manage_house_rooms' room.house.id %}">Cancel</a></p>
+{% endblock %}
