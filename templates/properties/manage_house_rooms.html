@@ -1,0 +1,24 @@
+{% extends 'accounts/base.html' %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h2>Rooms in {{ house.house_name }}</h2>
+    <a href="{% url 'add_room' house.id %}" style="background: var(--primary); color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">+ Add Room</a>
+</div>
+<hr>
+<ul>
+    {% for room in rooms %}
+    <li style="margin-bottom: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; list-style: none;">
+        <h3 style="margin: 0; color: var(--primary);">{{ room.room_name }}</h3>
+        <p>Price: ₱{{ room.monthly_price }} / month | Capacity: {{ room.capacity }} | Status: {{ room.status }}</p>
+        <p><strong>Amenities:</strong> 
+            {% for amenity in room.amenities.all %}
+                {{ amenity.amenity_name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+    </li>
+    {% empty %}
+    <p>No rooms added to this house yet.</p>
+    {% endfor %}
+</ul>
+<p><a href="{% url 'landlord_property_list' %}">&larr; Back to Properties</a></p>
+{% endblock %}
