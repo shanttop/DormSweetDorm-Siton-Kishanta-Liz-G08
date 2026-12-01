@@ -13,11 +13,16 @@
         <h3 style="color: var(--primary); margin-top: 0;">{{ house.house_name }}</h3>
         <p><strong>Address:</strong> {{ house.address }}, {{ house.barangay }}</p>
         <p><strong>Status:</strong> {{ house.status }}</p>
-        <a href="{% url 'manage_house_rooms' house.id %}" style="display: inline-block; margin-top: 10px; color: var(--primary); font-weight: bold;">Manage Rooms &rarr;</a>
+        
+        <div style="margin-top: 15px; display: flex; gap: 15px; border-top: 1px solid var(--border); padding-top: 10px;">
+            <a href="{% url 'manage_house_rooms' house.id %}" style="color: var(--primary); font-weight: bold; text-decoration: none;">Manage Rooms</a>
+            <a href="{% url 'edit_boarding_house' house.id %}" style="color: var(--text-muted); text-decoration: none;">Edit</a>
+            <a href="{% url 'delete_boarding_house' house.id %}" style="color: red; text-decoration: none;">Delete</a>
+        </div>
     </div>
     {% empty %}
     <p>You haven't added any boarding houses yet.</p>
     {% endfor %}
 </div>
-<p style="margin-top: 2rem;"><a href="{% url 'landlord_dashboard' %}">&larr; Back to Dashboard</a></p>
+<p style="margin-top: 2rem;"><a href="{% url 'dashboard_redirect' %}">&larr; Back to Dashboard</a></p>
 {% endblock %}
