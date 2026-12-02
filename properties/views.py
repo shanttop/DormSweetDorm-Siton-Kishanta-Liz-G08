@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db import models
+from django.db import models, transaction
 from .models import BoardingHouse, Room, Amenity
 from .forms import BoardingHouseForm, RoomForm
 
@@ -16,7 +16,8 @@ def is_landlord(user):
 def landlord_property_list(request):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
-    houses = BoardingHouse.objects.filter(landlord=request.user.landlord_profile)
+    # Hardened: select_related for performance
+    houses = BoardingHouse.objects.filter(landlord=request.user.landlord_profile).select_related('landlord__user')
     return render(request, 'properties/landlord_property_list.html', {'houses': houses})
 
 @login_required
@@ -26,9 +27,10 @@ def add_boarding_house(request):
     if request.method == 'POST':
         form = BoardingHouseForm(request.POST)
         if form.is_valid():
-            house = form.save(commit=False)
-            house.landlord = request.user.landlord_profile
-            house.save()
+            with transaction.atomic(): # Hardened: Wrap save in atomic
+                house = form.save(commit=False)
+                house.landlord = request.user.landlord_profile
+                house.save()
             messages.success(request, 'Boarding House added successfully!')
             return redirect('landlord_property_list')
     else:
@@ -40,6 +42,7 @@ def edit_boarding_house(request, house_id):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
     
+    # Hardened: Blocks users from editing another landlord's house
     house = get_object_or_404(BoardingHouse, id=house_id, landlord=request.user.landlord_profile)
     
     if request.method == 'POST':
@@ -71,7 +74,8 @@ def manage_house_rooms(request, house_id):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
     house = get_object_or_404(BoardingHouse, id=house_id, landlord=request.user.landlord_profile)
-    rooms = house.rooms.all()
+    # Hardened: prefetch_related for amenities
+    rooms = house.rooms.prefetch_related('amenities').all()
     return render(request, 'properties/manage_house_rooms.html', {'house': house, 'rooms': rooms})
 
 @login_required
@@ -82,10 +86,11 @@ def add_room(request, house_id):
     if request.method == 'POST':
         form = RoomForm(request.POST)
         if form.is_valid():
-            room = form.save(commit=False)
-            room.house = house
-            room.save()
-            form.save_m2m()
+            with transaction.atomic(): # Hardened: Wrap save in atomic
+                room = form.save(commit=False)
+                room.house = house
+                room.save()
+                form.save_m2m()
             messages.success(request, 'Room added successfully!')
             return redirect('manage_house_rooms', house_id=house.id)
     else:
@@ -133,34 +138,27 @@ def search_rooms(request):
     if request.user.role != 'Student':
         return redirect('dashboard_redirect')
 
-    # Start with all available rooms in active boarding houses
-    rooms = Room.objects.filter(status='Available', house__status='Active')
+    # Hardened: select_related for performance
+    rooms = Room.objects.filter(status='Available', house__status='Active').select_related('house')
 
-    # Get filter parameters from URL
     query = request.GET.get('q', '')
     barangay = request.GET.get('barangay', '')
     max_price = request.GET.get('max_price', '')
     amenity_ids = request.GET.getlist('amenities')
 
-    # Apply filters
     if query:
         rooms = rooms.filter(
             models.Q(room_name__icontains=query) | 
             models.Q(house__house_name__icontains=query)
         )
-    
     if barangay:
         rooms = rooms.filter(house__barangay__icontains=barangay)
-        
     if max_price:
         rooms = rooms.filter(monthly_price__lte=max_price)
-        
     if amenity_ids:
-        # Filter rooms that have ALL selected amenities
         for amenity_id in amenity_ids:
             rooms = rooms.filter(amenities__id=amenity_id)
 
-    # Get all amenities for the filter sidebar
     amenities = Amenity.objects.all()
 
     context = {
