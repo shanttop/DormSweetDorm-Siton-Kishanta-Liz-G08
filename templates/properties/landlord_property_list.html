@@ -2,27 +2,142 @@
 {% block title %}My Properties — DormSweetDorm{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center;">
-    <h2>My Properties</h2>
-    <a href="{% url 'add_boarding_house' %}" style="background: var(--primary); color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">+ Add Property</a>
-</div>
-<hr>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+<style>
+    /* Center the content and limit width */
+    .properties-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .header-actions {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .property-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        transition: box-shadow 0.3s ease;
+    }
+
+    .property-card:hover {
+        box-shadow: 0 8px 20px rgba(201, 108, 95, 0.1);
+    }
+
+    .property-title {
+        color: var(--primary);
+        margin-top: 0;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .property-info p {
+        margin: 0.4rem 0;
+        color: var(--text-main);
+        font-size: 0.95rem;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        padding-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    /* Make them look like proper buttons */
+    .btn-group-item {
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .btn-manage {
+        background-color: var(--primary);
+        color: white;
+    }
+    .btn-manage:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(201, 108, 95, 0.3);
+    }
+
+    .btn-edit {
+        background-color: #F5EBE9;
+        color: var(--text-main);
+    }
+    .btn-edit:hover {
+        background-color: #E8DCD8;
+        transform: translateY(-2px);
+    }
+
+    .btn-delete {
+        background-color: #FFF0F0;
+        color: #D9534F;
+    }
+    .btn-delete:hover {
+        background-color: #F8D7DA;
+        transform: translateY(-2px);
+    }
+
+    /* Make the Add Property button look good */
+    .btn-add-property {
+        background: var(--primary);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    .btn-add-property:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(201, 108, 95, 0.3);
+    }
+</style>
+
+<div class="properties-container">
+    <div class="header-actions">
+        <h2 style="text-align: left; margin: 0;">My Properties</h2>
+        <a href="{% url 'add_boarding_house' %}" class="btn-add-property">+ Add Property</a>
+    </div>
+    <hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 2rem;">
+
     {% for house in houses %}
-    <div class="action-card" style="text-align: left;">
-        <h3 style="color: var(--primary); margin-top: 0;">{{ house.house_name }}</h3>
-        <p><strong>Address:</strong> {{ house.address }}, {{ house.barangay }}</p>
-        <p><strong>Status:</strong> {{ house.status }}</p>
+    <div class="property-card">
+        <h3 class="property-title">{{ house.house_name }}</h3>
+        <div class="property-info">
+            <p><strong>Address:</strong> {{ house.address }}, {{ house.barangay }}</p>
+            <p><strong>Status:</strong> {{ house.status }}</p>
+        </div>
         
-        <div style="margin-top: 15px; display: flex; gap: 15px; border-top: 1px solid var(--border); padding-top: 10px;">
-            <a href="{% url 'manage_house_rooms' house.id %}" style="color: var(--primary); font-weight: bold; text-decoration: none;">Manage Rooms</a>
-            <a href="{% url 'edit_boarding_house' house.id %}" style="color: var(--text-muted); text-decoration: none;">Edit</a>
-            <a href="{% url 'delete_boarding_house' house.id %}" style="color: red; text-decoration: none;">Delete</a>
+        <div class="button-group">
+            <a href="{% url 'manage_house_rooms' house.id %}" class="btn-group-item btn-manage">Manage Rooms</a>
+            <a href="{% url 'edit_boarding_house' house.id %}" class="btn-group-item btn-edit">Edit Property</a>
+            <a href="{% url 'delete_boarding_house' house.id %}" class="btn-group-item btn-delete">Delete</a>
         </div>
     </div>
     {% empty %}
-    <p>You haven't added any boarding houses yet.</p>
+    <div style="text-align: center; padding: 3rem; background: #FCFAFA; border-radius: 10px; border: 1px dashed var(--border);">
+        <p style="font-size: 1.2rem; color: var(--text-muted);">You haven't added any boarding houses yet.</p>
+        <a href="{% url 'add_boarding_house' %}" class="btn-add-property" style="display: inline-block; margin-top: 1rem;">Create your first property</a>
+    </div>
     {% endfor %}
+
+    <p style="margin-top: 2rem; text-align: center;">
+        <a href="{% url 'dashboard_redirect' %}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Dashboard</a>
+    </p>
 </div>
-<p style="margin-top: 2rem;"><a href="{% url 'dashboard_redirect' %}">&larr; Back to Dashboard</a></p>
 {% endblock %}

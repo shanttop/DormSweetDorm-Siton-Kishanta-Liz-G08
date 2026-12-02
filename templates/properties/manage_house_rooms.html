@@ -2,35 +2,128 @@
 {% block title %}Manage Rooms — DormSweetDorm{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center;">
-    <h2>Rooms in {{ house.house_name }}</h2>
-    <a href="{% url 'add_room' house.id %}" style="background: var(--primary); color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">+ Add Room</a>
-</div>
-<hr>
-<ul style="padding: 0;">
+<style>
+    .rooms-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .header-actions {
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .room-card {
+        background: #FCFAFA;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .room-details h3 {
+        margin-top: 0;
+        color: var(--primary);
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .room-details p {
+        margin: 0.2rem 0;
+        font-size: 0.9rem;
+        color: var(--text-main);
+    }
+
+    .room-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .btn-group-item {
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-edit {
+        background-color: #F5EBE9;
+        color: var(--text-main);
+    }
+    .btn-edit:hover {
+        background-color: #E8DCD8;
+    }
+
+    .btn-delete {
+        background-color: #FFF0F0;
+        color: #D9534F;
+    }
+    .btn-delete:hover {
+        background-color: #F8D7DA;
+    }
+
+    .btn-add-room {
+        background: var(--primary);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    .btn-add-room:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(201, 108, 95, 0.3);
+    }
+</style>
+
+<div class="rooms-container">
+    <div class="header-actions">
+        <h2 style="text-align: left; margin: 0;">Rooms in {{ house.house_name }}</h2>
+        <a href="{% url 'add_room' house.id %}" class="btn-add-room">+ Add Room</a>
+    </div>
+    <hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 2rem;">
+
     {% for room in rooms %}
-    <li style="margin-bottom: 1rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 8px; list-style: none; background: #FCFAFA;">
-        <div style="display: flex; justify-content: space-between;">
-            <div>
-                <h3 style="margin: 0; color: var(--primary);">{{ room.room_name }}</h3>
-                <p style="margin: 5px 0;">Price: ₱{{ room.monthly_price }} / month | Capacity: {{ room.capacity }} | Status: {{ room.status }}</p>
-                <p style="margin: 5px 0;"><strong>Amenities:</strong> 
-                    {% for amenity in room.amenities.all %}
-                        {{ amenity.amenity_name }}{% if not forloop.last %}, {% endif %}
-                    {% empty %}
-                        None
-                    {% endfor %}
-                </p>
-            </div>
-            <div style="text-align: right;">
-                <a href="{% url 'edit_room' room.id %}" style="color: var(--text-muted); text-decoration: none; display: block; margin-bottom: 5px;">Edit</a>
-                <a href="{% url 'delete_room' room.id %}" style="color: red; text-decoration: none; display: block;">Delete</a>
-            </div>
+    <div class="room-card">
+        <div class="room-details">
+            <h3>{{ room.room_name }}</h3>
+            <p><strong>Price:</strong> ₱{{ room.monthly_price }} / month</p>
+            <p><strong>Capacity:</strong> {{ room.capacity }} person(s)</p>
+            <p><strong>Status:</strong> {{ room.status }}</p>
+            <p><strong>Amenities:</strong> 
+                {% for amenity in room.amenities.all %}
+                    {{ amenity.amenity_name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    None listed
+                {% endfor %}
+            </p>
         </div>
-    </li>
+        <div class="room-actions">
+            <a href="{% url 'edit_room' room.id %}" class="btn-group-item btn-edit">Edit</a>
+            <a href="{% url 'delete_room' room.id %}" class="btn-group-item btn-delete">Delete</a>
+        </div>
+    </div>
     {% empty %}
-    <p>No rooms added to this house yet.</p>
+    <div style="text-align: center; padding: 3rem; background: #FCFAFA; border-radius: 10px; border: 1px dashed var(--border);">
+        <p style="font-size: 1.2rem; color: var(--text-muted);">No rooms added to this house yet.</p>
+        <a href="{% url 'add_room' house.id %}" class="btn-add-room" style="display: inline-block; margin-top: 1rem;">Add your first room</a>
+    </div>
     {% endfor %}
-</ul>
-<p style="margin-top: 2rem;"><a href="{% url 'landlord_property_list' %}">&larr; Back to Properties</a></p>
+
+    <p style="margin-top: 2rem; text-align: center;">
+        <a href="{% url 'landlord_property_list' %}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Properties</a>
+    </p>
+</div>
 {% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Page Not Found{% endblock %}
+{% block content %}
+<div style="text-align: center; padding: 4rem 0;">
+    <h1 style="font-size: 4rem; color: var(--primary); margin: 0;">404</h1>
+    <h2>Oops! Page not found.</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">The page you are looking for might have been removed or is temporarily unavailable.</p>
+    <a href="{% url 'dashboard_redirect' %}"><button style="width: auto; padding: 10px 30px;">Back to Dashboard</button></a>
+</div>
+{% endblock %}

@@ -1,6 +1,6 @@
 from django.db import models
 from accounts.models import LandlordProfile
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 class Amenity(models.Model):
     amenity_name = models.CharField(max_length=50, unique=True)
@@ -17,7 +17,7 @@ class BoardingHouse(models.Model):
     barangay = models.CharField(max_length=50)
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)
-    walking_distance_km = models.DecimalField(max_digits=4, decimal_places=2, validators=[MinValueValidator(0)])
+    walking_distance_km = models.DecimalField(max_digits=4, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(3.00)])
     curfew_time = models.TimeField(null=True, blank=True)
     house_rules = models.TextField(blank=True, null=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Active')
@@ -26,13 +26,20 @@ class BoardingHouse(models.Model):
     def __str__(self):
         return self.house_name
 
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if self.curfew_time:
+            hour = self.curfew_time.hour
+            if not (hour >= 20 or hour <= 2):
+                raise ValidationError({'curfew_time': 'Curfew must be between 8:00 PM and 2:00 AM.'})
+
 class Room(models.Model):
     STATUS_CHOICES = (('Available', 'Available'), ('Occupied', 'Occupied'), ('Archived', 'Archived'))
     
     house = models.ForeignKey(BoardingHouse, on_delete=models.CASCADE, related_name='rooms')
     room_name = models.CharField(max_length=50)
-    monthly_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(1)])
-    capacity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    monthly_price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(1), MaxValueValidator(50000)])
+    capacity = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(10)])
     status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='Available')
     description = models.TextField(blank=True, null=True)
     amenities = models.ManyToManyField(Amenity, blank=True)

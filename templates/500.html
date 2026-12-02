@@ -1,0 +1,10 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Server Error{% endblock %}
+{% block content %}
+<div style="text-align: center; padding: 4rem 0;">
+    <h1 style="font-size: 4rem; color: var(--primary); margin: 0;">500</h1>
+    <h2>Oops! Something went wrong on our end.</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">We are working to fix the issue. Please try again later.</p>
+    <a href="{% url 'dashboard_redirect' %}"><button style="width: auto; padding: 10px 30px;">Back to Dashboard</button></a>
+</div>
+{% endblock %}
