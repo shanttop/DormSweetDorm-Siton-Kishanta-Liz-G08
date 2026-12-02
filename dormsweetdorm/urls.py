@@ -1,10 +1,10 @@
 from django.contrib import admin
 from django.urls import path, include
-from django.views.generic import RedirectView
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('properties/', include('properties.urls')),  # <--- ADD THIS LINE
+    path('', TemplateView.as_view(template_name='accounts/landing.html'), name='landing'),
+    path('properties/', include('properties.urls')),
     path('accounts/', include('accounts.urls')),
-    path('', include('accounts.urls')),
 ]

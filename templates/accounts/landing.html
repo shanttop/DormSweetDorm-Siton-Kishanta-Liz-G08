@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to DormSweetDorm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: #F9F6F4; /* Nude background */
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .logo-container {
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.05); /* Slight zoom on hover to show it's clickable */
+        }
+
+        /* The image is set to be large enough for the screen */
+        .logo-image {
+            max-width: 60%;
+            max-height: 60%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(201, 108, 95, 0.2));
+        }
+
+        .click-hint {
+            margin-top: 2rem;
+            color: #C96C5F;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+        }
+
+        /* The animation when clicked */
+        .fade-out {
+            animation: fadeOut 0.8s forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- The Landing Screen -->
+    <div class="logo-container" id="landing-container" onclick="goToLogin()">
+        <img src="{% static 'images/DormSweetDorm_Logo.png' %}" alt="DormSweetDorm Logo" class="logo-image">
+        <div class="click-hint">Click to Enter</div>
+    </div>
+
+    <script>
+        function goToLogin() {
+            const container = document.getElementById('landing-container');
+            // Add the fade-out animation class
+            container.classList.add('fade-out');
+            
+            // Wait for the animation to finish (800ms), then redirect
+            setTimeout(function() {
+                window.location.href = "{% url 'login' %}";
+            }, 800);
+        }
+    </script>
+
+</body>
+</html>
