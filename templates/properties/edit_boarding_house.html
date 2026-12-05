@@ -1,9 +1,7 @@
 {% extends 'accounts/base.html' %}
-{% block title %}Edit Property — DormSweetDorm{% endblock %}
-
 {% block content %}
 <h2>Edit {{ house.house_name }}</h2>
-<form method="post">
+<form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Save Changes</button>

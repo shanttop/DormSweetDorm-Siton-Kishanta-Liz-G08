@@ -1,0 +1,16 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Delete Photo — DormSweetDorm{% endblock %}
+
+{% block content %}
+<div style="text-align: center;">
+    <h2 style="color: #D9534F;">Delete this photo?</h2>
+    <img src="{{ photo.image.url }}" alt="Photo to delete" style="max-width: 200px; border-radius: 8px; margin: 1rem 0; border: 1px solid var(--border);">
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">This action cannot be undone.</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" style="background-color: #D9534F; width: auto; padding: 10px 30px;">Yes, Delete Photo</button>
+    </form>
+    <p style="margin-top: 1.5rem;"><a href="{% url 'edit_room' photo.room.id %}">Cancel</a></p>
+</div>
+{% endblock %}

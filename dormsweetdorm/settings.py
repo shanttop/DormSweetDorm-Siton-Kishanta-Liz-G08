@@ -147,3 +147,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 CSRF_TRUSTED_ORIGINS = ['https://dormsweetdorm-siton-kishanta-liz-g08.onrender.com']
+
+# Media files (User uploaded images)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

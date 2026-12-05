@@ -1,71 +1,84 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Search Rooms — DormSweetDorm{% endblock %}
-
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center;">
-    <h2>Find a Room</h2>
+<style>
+    .container { max-width: 1100px !important; }
+    .filter-sidebar { background: #FCFAFA; padding: 1.5rem; border-radius: 10px; border: 1px solid var(--border); height: fit-content; }
+    .filter-sidebar label { font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 0.5rem; }
+    .filter-sidebar input[type="text"], .filter-sidebar input[type="number"] { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 1.2rem; font-family: 'Poppins', sans-serif; }
+    .filter-sidebar input[type="checkbox"] { width: auto; margin-right: 10px; }
+    .room-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+    .room-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(201, 108, 95, 0.15); border-color: var(--primary); }
+    .room-title { color: var(--primary); font-size: 1.3rem; margin: 0 0 0.5rem 0; }
+    .room-detail { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+    .room-price { font-size: 1.4rem; font-weight: 700; color: var(--text-main); margin: 1rem 0; }
+    .btn-view { display: block; text-align: center; background: var(--primary); color: white; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: 500; transition: background 0.3s; }
+    .btn-view:hover { background: var(--primary-hover); }
+    .student-photo-gallery { display: flex; gap: 5px; margin-bottom: 1rem; overflow-x: auto; padding-bottom: 5px; }
+    .student-photo-gallery img { width: 80px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2 style="margin: 0;">Find a Room</h2>
     <a href="{% url 'student_dashboard' %}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Dashboard</a>
 </div>
-<hr>
+<hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 2rem;">
 
-<div style="display: grid; grid-template-columns: 1fr 3fr; gap: 2rem;">
-    <!-- Sidebar Filters -->
-    <div style="background: #FCFAFA; padding: 1.5rem; border-radius: 8px; border: 1px solid var(--border);">
-        <h3 style="margin-top: 0; color: var(--primary);">Filters</h3>
+<div style="display: grid; grid-template-columns: 280px 1fr; gap: 2rem;">
+    <div class="filter-sidebar">
+        <h3 style="margin-top: 0; color: var(--primary); margin-bottom: 1.5rem;">Filters</h3>
         <form method="get">
-            <div style="margin-bottom: 1rem;">
-                <label style="font-weight: 600;">Search</label>
-                <input type="text" name="q" value="{{ query }}" placeholder="Room or House name..." style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 5px;">
+            <label>Search</label>
+            <input type="text" name="q" value="{{ query }}" placeholder="Room or House name...">
+            <label>Barangay</label>
+            <input type="text" name="barangay" value="{{ barangay }}" placeholder="e.g., Lahug">
+            <label>Max Price (₱)</label>
+            <input type="number" name="max_price" value="{{ max_price }}" placeholder="e.g., 5000">
+            <label style="margin-bottom: 0.8rem;">Amenities</label>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem;">
+                {% for amenity in amenities %}
+                <label style="display: flex; align-items: center; font-weight: normal; cursor: pointer; margin-bottom: 0;">
+                    <input type="checkbox" name="amenities" value="{{ amenity.id }}" {% if amenity.id in selected_amenities %}checked{% endif %}>
+                    {{ amenity.amenity_name }}
+                </label>
+                {% endfor %}
             </div>
-            
-            <div style="margin-bottom: 1rem;">
-                <label style="font-weight: 600;">Barangay</label>
-                <input type="text" name="barangay" value="{{ barangay }}" placeholder="e.g., Lahug" style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 5px;">
-            </div>
-
-            <div style="margin-bottom: 1rem;">
-                <label style="font-weight: 600;">Max Price (₱)</label>
-                <input type="number" name="max_price" value="{{ max_price }}" placeholder="e.g., 5000" style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 5px;">
-            </div>
-
-            <div style="margin-bottom: 1.5rem;">
-                <label style="font-weight: 600;">Amenities</label>
-                <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 5px;">
-                    {% for amenity in amenities %}
-                    <label style="display: flex; align-items: center; font-weight: normal; cursor: pointer;">
-                        <input type="checkbox" name="amenities" value="{{ amenity.id }}" {% if amenity.id in selected_amenities %}checked{% endif %} style="width: auto; margin-right: 8px;">
-                        {{ amenity.amenity_name }}
-                    </label>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <button type="submit" style="width: 100%;">Apply Filters</button>
-            <a href="{% url 'search_rooms' %}" style="display: block; text-align: center; margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);">Clear Filters</a>
+            <button type="submit" style="width: 100%; padding: 10px; margin-top: 0;">Apply Filters</button>
+            <a href="{% url 'search_rooms' %}" style="display: block; text-align: center; margin-top: 15px; font-size: 0.9rem; color: var(--text-muted); text-decoration: none;">Clear Filters</a>
         </form>
     </div>
 
-    <!-- Results -->
     <div>
-        <h3 style="margin-top: 0;">Available Rooms ({{ rooms.count }})</h3>
-        
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <h3 style="margin-top: 0; margin-bottom: 1rem;">Available Rooms ({{ rooms.count }})</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
             {% for room in rooms %}
-            <div class="action-card" style="text-align: left; display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="room-card">
                 <div>
-                    <h3 style="color: var(--primary); margin-top: 0; margin-bottom: 0.5rem;">{{ room.room_name }}</h3>
-                    <p style="font-size: 0.9rem; margin: 0 0 0.5rem 0;"><strong>House:</strong> {{ room.house.house_name }}</p>
-                    <p style="font-size: 0.9rem; margin: 0 0 0.5rem 0;"><strong>Location:</strong> {{ room.house.barangay }}</p>
-                    <p style="font-size: 1.2rem; font-weight: bold; color: var(--text-main); margin: 1rem 0;">₱{{ room.monthly_price }} <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">/ month</span></p>
+                    {% if room.photos.all %}
+                    <div class="student-photo-gallery">
+                        {% for photo in room.photos.all|slice:":3" %}
+                            <img src="{{ photo.image.url }}" alt="Room Photo">
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <h3 class="room-title">{{ room.room_name }}</h3>
+                    <p class="room-detail"><strong>House:</strong> {{ room.house.house_name }}</p>
+                    <p class="room-detail"><strong>Location:</strong> {{ room.house.barangay }}</p>
+                    <p class="room-detail"><strong>Amenities:</strong> 
+                        {% for amenity in room.amenities.all %}
+                            {{ amenity.amenity_name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            None listed
+                        {% endfor %}
+                    </p>
+                    <p class="room-price">₱{{ room.monthly_price }} <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">/ month</span></p>
                 </div>
-                <div>
-                    <a href="#" style="display: block; text-align: center; background: var(--primary); color: white; padding: 8px; border-radius: 5px; text-decoration: none; font-size: 0.9rem;">View Details</a>
-                </div>
+                <a href="#" class="btn-view">View Details</a>
             </div>
             {% empty %}
-            <div style="grid-column: span 2; text-align: center; padding: 3rem; background: #FCFAFA; border-radius: 8px;">
-                <p style="font-size: 1.2rem; color: var(--text-muted);">No rooms found matching your criteria.</p>
-                <p style="font-size: 0.9rem;">Try adjusting your filters or search terms.</p>
+            <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; background: #FCFAFA; border-radius: 10px; border: 1px dashed var(--border);">
+                <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 0.5rem;">No rooms found matching your criteria.</p>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">Try adjusting your filters or search terms.</p>
             </div>
             {% endfor %}
         </div>

@@ -2,8 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import models, transaction
-from .models import BoardingHouse, Room, Amenity
-from .forms import BoardingHouseForm, RoomForm
+from .models import BoardingHouse, Room, Amenity, RoomPhoto
+from .forms import BoardingHouseForm, RoomForm, RoomPhotoForm
 
 def is_landlord(user):
     return user.is_authenticated and user.role == 'Landlord'
@@ -16,7 +16,6 @@ def is_landlord(user):
 def landlord_property_list(request):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
-    # Hardened: select_related for performance
     houses = BoardingHouse.objects.filter(landlord=request.user.landlord_profile).select_related('landlord__user')
     return render(request, 'properties/landlord_property_list.html', {'houses': houses})
 
@@ -25,9 +24,9 @@ def add_boarding_house(request):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
     if request.method == 'POST':
-        form = BoardingHouseForm(request.POST)
+        form = BoardingHouseForm(request.POST, request.FILES)
         if form.is_valid():
-            with transaction.atomic(): # Hardened: Wrap save in atomic
+            with transaction.atomic():
                 house = form.save(commit=False)
                 house.landlord = request.user.landlord_profile
                 house.save()
@@ -41,12 +40,9 @@ def add_boarding_house(request):
 def edit_boarding_house(request, house_id):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
-    
-    # Hardened: Blocks users from editing another landlord's house
     house = get_object_or_404(BoardingHouse, id=house_id, landlord=request.user.landlord_profile)
-    
     if request.method == 'POST':
-        form = BoardingHouseForm(request.POST, instance=house)
+        form = BoardingHouseForm(request.POST, request.FILES, instance=house)
         if form.is_valid():
             form.save()
             messages.success(request, 'Boarding House updated successfully!')
@@ -59,14 +55,11 @@ def edit_boarding_house(request, house_id):
 def delete_boarding_house(request, house_id):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
-    
     house = get_object_or_404(BoardingHouse, id=house_id, landlord=request.user.landlord_profile)
-    
     if request.method == 'POST':
         house.delete()
         messages.success(request, 'Boarding House deleted successfully!')
         return redirect('landlord_property_list')
-    
     return render(request, 'properties/delete_boarding_house.html', {'house': house})
 
 @login_required
@@ -74,8 +67,7 @@ def manage_house_rooms(request, house_id):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
     house = get_object_or_404(BoardingHouse, id=house_id, landlord=request.user.landlord_profile)
-    # Hardened: prefetch_related for amenities
-    rooms = house.rooms.prefetch_related('amenities').all()
+    rooms = house.rooms.prefetch_related('amenities', 'photos').all()
     return render(request, 'properties/manage_house_rooms.html', {'house': house, 'rooms': rooms})
 
 @login_required
@@ -85,49 +77,74 @@ def add_room(request, house_id):
     house = get_object_or_404(BoardingHouse, id=house_id, landlord=request.user.landlord_profile)
     if request.method == 'POST':
         form = RoomForm(request.POST)
-        if form.is_valid():
-            with transaction.atomic(): # Hardened: Wrap save in atomic
+        photo_form = RoomPhotoForm(request.POST, request.FILES)
+        if form.is_valid() and photo_form.is_valid():
+            with transaction.atomic():
                 room = form.save(commit=False)
                 room.house = house
                 room.save()
                 form.save_m2m()
+                
+                images = photo_form.cleaned_data.get('images')
+                if images:
+                    for i, image in enumerate(images):
+                        if i >= 10: break
+                        RoomPhoto.objects.create(room=room, image=image, is_cover=(i == 0))
             messages.success(request, 'Room added successfully!')
             return redirect('manage_house_rooms', house_id=house.id)
     else:
         form = RoomForm()
-    return render(request, 'properties/add_room.html', {'form': form, 'house': house})
+        photo_form = RoomPhotoForm()
+    return render(request, 'properties/add_room.html', {'form': form, 'photo_form': photo_form, 'house': house})
 
 @login_required
 def edit_room(request, room_id):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
-    
     room = get_object_or_404(Room, id=room_id, house__landlord=request.user.landlord_profile)
-    
     if request.method == 'POST':
         form = RoomForm(request.POST, instance=room)
-        if form.is_valid():
-            form.save()
+        photo_form = RoomPhotoForm(request.POST, request.FILES)
+        if form.is_valid() and photo_form.is_valid():
+            with transaction.atomic():
+                form.save()
+                images = photo_form.cleaned_data.get('images')
+                if images:
+                    existing_photos = room.photos.count()
+                    for image in images:
+                        if existing_photos >= 10: break
+                        RoomPhoto.objects.create(room=room, image=image)
+                        existing_photos += 1
             messages.success(request, 'Room updated successfully!')
             return redirect('manage_house_rooms', house_id=room.house.id)
     else:
         form = RoomForm(instance=room)
-    return render(request, 'properties/edit_room.html', {'form': form, 'room': room})
+        photo_form = RoomPhotoForm()
+    return render(request, 'properties/edit_room.html', {'form': form, 'photo_form': photo_form, 'room': room})
 
 @login_required
 def delete_room(request, room_id):
     if not is_landlord(request.user):
         return redirect('dashboard_redirect')
-    
     room = get_object_or_404(Room, id=room_id, house__landlord=request.user.landlord_profile)
-    
     if request.method == 'POST':
         house_id = room.house.id
         room.delete()
         messages.success(request, 'Room deleted successfully!')
         return redirect('manage_house_rooms', house_id=house_id)
-    
     return render(request, 'properties/delete_room.html', {'room': room})
+
+@login_required
+def delete_room_photo(request, photo_id):
+    if not is_landlord(request.user):
+        return redirect('dashboard_redirect')
+    photo = get_object_or_404(RoomPhoto, id=photo_id, room__house__landlord=request.user.landlord_profile)
+    room_id = photo.room.id
+    if request.method == 'POST':
+        photo.delete()
+        messages.success(request, 'Photo deleted successfully!')
+        return redirect('edit_room', room_id=room_id)
+    return render(request, 'properties/delete_room_photo.html', {'photo': photo})
 
 # ==========================================
 # STUDENT VIEWS
@@ -137,20 +154,13 @@ def delete_room(request, room_id):
 def search_rooms(request):
     if request.user.role != 'Student':
         return redirect('dashboard_redirect')
-
-    # Hardened: select_related for performance
-    rooms = Room.objects.filter(status='Available', house__status='Active').select_related('house')
-
+    rooms = Room.objects.filter(status='Available', house__status='Active').select_related('house').prefetch_related('photos', 'amenities')
     query = request.GET.get('q', '')
     barangay = request.GET.get('barangay', '')
     max_price = request.GET.get('max_price', '')
     amenity_ids = request.GET.getlist('amenities')
-
     if query:
-        rooms = rooms.filter(
-            models.Q(room_name__icontains=query) | 
-            models.Q(house__house_name__icontains=query)
-        )
+        rooms = rooms.filter(models.Q(room_name__icontains=query) | models.Q(house__house_name__icontains=query))
     if barangay:
         rooms = rooms.filter(house__barangay__icontains=barangay)
     if max_price:
@@ -158,15 +168,9 @@ def search_rooms(request):
     if amenity_ids:
         for amenity_id in amenity_ids:
             rooms = rooms.filter(amenities__id=amenity_id)
-
     amenities = Amenity.objects.all()
-
     context = {
-        'rooms': rooms,
-        'amenities': amenities,
-        'query': query,
-        'barangay': barangay,
-        'max_price': max_price,
-        'selected_amenities': [int(a) for a in amenity_ids],
+        'rooms': rooms, 'amenities': amenities, 'query': query,
+        'barangay': barangay, 'max_price': max_price, 'selected_amenities': [int(a) for a in amenity_ids],
     }
     return render(request, 'properties/search_rooms.html', context)
