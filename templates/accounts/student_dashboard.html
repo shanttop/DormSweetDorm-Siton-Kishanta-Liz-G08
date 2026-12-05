@@ -3,7 +3,6 @@
 
 {% block content %}
 <style>
-    
     .dashboard-header {
         text-align: center;
         margin-bottom: 2rem;
@@ -24,8 +23,8 @@
 
     .action-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr; 
-        gap: 1rem;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
         margin-top: 2rem;
     }
 
@@ -33,7 +32,7 @@
         background-color: #FCFAFA;
         border: 1px solid var(--border);
         border-radius: 10px;
-        padding: 1.5rem 1rem;
+        padding: 2rem 1.5rem;
         text-align: center;
         text-decoration: none;
         color: var(--text-main);
@@ -51,19 +50,29 @@
         transform: translateY(-3px);
     }
 
-    .action-icon {
-        font-size: 2rem;
-        margin-bottom: 0.5rem;
+    .action-icon svg {
+        width: 40px;
+        height: 40px;
+        stroke: var(--primary);
+        stroke-width: 1.5;
+        fill: none;
+        margin-bottom: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .action-card:hover .action-icon svg {
+        transform: scale(1.1);
     }
 
     .action-title {
         font-weight: 600;
         color: var(--primary);
         margin-bottom: 0.2rem;
+        font-size: 1.1rem;
     }
 
     .action-subtitle {
-        font-size: 0.75rem;
+        font-size: 0.85rem;
         color: var(--text-muted);
     }
 </style>
@@ -82,28 +91,47 @@
 <div class="action-grid">
     <!-- Search Rooms Card -->
     <a href="{% url 'search_rooms' %}" class="action-card">
-        <div class="action-icon">🔍</div>
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+        </div>
         <div class="action-title">Search Rooms</div>
         <div class="action-subtitle">Find your space</div>
     </a>
 
     <!-- Favorites Card -->
     <a href="#" class="action-card">
-        <div class="action-icon">❤️</div>
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+        </div>
         <div class="action-title">My Favorites</div>
         <div class="action-subtitle">Coming Soon</div>
     </a>
 
     <!-- Inquiries Card -->
     <a href="#" class="action-card">
-        <div class="action-icon">✉️</div>
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+        </div>
         <div class="action-title">My Inquiries</div>
         <div class="action-subtitle">Module 5 (Coming Soon)</div>
     </a>
 
     <!-- Profile Card -->
     <a href="{% url 'profile_view' %}" class="action-card">
-        <div class="action-icon">👤</div>
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+        </div>
         <div class="action-title">My Profile</div>
         <div class="action-subtitle">View & Edit</div>
     </a>
