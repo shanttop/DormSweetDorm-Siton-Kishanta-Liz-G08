@@ -3,7 +3,6 @@
 
 {% block content %}
 <style>
-    /* Custom styles for the dashboard grid */
     .dashboard-header {
         text-align: center;
         margin-bottom: 2rem;
@@ -24,8 +23,8 @@
 
     .action-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr; /* 2 columns */
-        gap: 1rem;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
         margin-top: 2rem;
     }
 
@@ -33,7 +32,7 @@
         background-color: #FCFAFA;
         border: 1px solid var(--border);
         border-radius: 10px;
-        padding: 1.5rem 1rem;
+        padding: 2rem 1.5rem;
         text-align: center;
         text-decoration: none;
         color: var(--text-main);
@@ -51,19 +50,29 @@
         transform: translateY(-3px);
     }
 
-    .action-icon {
-        font-size: 2rem;
-        margin-bottom: 0.5rem;
+    .action-icon svg {
+        width: 40px;
+        height: 40px;
+        stroke: var(--primary);
+        stroke-width: 1.5;
+        fill: none;
+        margin-bottom: 1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .action-card:hover .action-icon svg {
+        transform: scale(1.1);
     }
 
     .action-title {
         font-weight: 600;
         color: var(--primary);
         margin-bottom: 0.2rem;
+        font-size: 1.1rem;
     }
 
     .action-subtitle {
-        font-size: 0.75rem;
+        font-size: 0.85rem;
         color: var(--text-muted);
     }
 </style>
@@ -83,30 +92,50 @@
 <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.2rem;">Manage your properties and rooms here.</p>
 
 <div class="action-grid">
-    <!-- Manage Properties Card (NOW LINKED TO YOUR NEW FEATURE!) -->
+    <!-- Manage Properties Card -->
     <a href="{% url 'landlord_property_list' %}" class="action-card">
-        <div class="action-icon">🏠</div>
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+        </div>
         <div class="action-title">Manage Properties</div>
         <div class="action-subtitle">Add & Edit Rooms</div>
     </a>
 
     <!-- View Inquiries Card -->
     <a href="#" class="action-card">
-        <div class="action-icon">✉️</div>
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+        </div>
         <div class="action-title">View Inquiries</div>
         <div class="action-subtitle">Module 5 (Coming Soon)</div>
     </a>
 
     <!-- Profile Card -->
     <a href="{% url 'profile_view' %}" class="action-card">
-        <div class="action-icon">👤</div>
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+        </div>
         <div class="action-title">My Profile</div>
         <div class="action-subtitle">View & Edit</div>
     </a>
     
-    <!-- Empty placeholder for layout balance -->
+    <!-- Settings Card -->
     <div class="action-card" style="opacity: 0.5; cursor: default;">
-        <div class="action-icon">⚙️</div>
+        <div class="action-icon">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </div>
         <div class="action-title">Settings</div>
         <div class="action-subtitle">Coming Soon</div>
     </div>
