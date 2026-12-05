@@ -1,0 +1,36 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Reservations — DormSweetDorm{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0;">My Reservations</h2>
+        <a href="{% url 'student_dashboard' %}" style="color: var(--text-muted); text-decoration: none;">&larr; Back to Dashboard</a>
+    </div>
+
+    {% for res in reservations %}
+    <div style="background: #FCFAFA; border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h3 style="color: var(--primary); margin: 0 0 0.5rem 0;">{{ res.room.room_name }}</h3>
+            <p style="margin: 0.2rem 0; font-size: 0.9rem;"><strong>House:</strong> {{ res.room.house.house_name }}</p>
+            <p style="margin: 0.2rem 0; font-size: 0.9rem;"><strong>Price:</strong> ₱{{ res.room.monthly_price }} / month</p>
+            <p style="margin: 0.2rem 0; font-size: 0.8rem; color: var(--text-muted);">Requested on: {{ res.created_at|date:"M d, Y" }}</p>
+        </div>
+        <div>
+            {% if res.status == 'Pending' %}
+                <span style="background: #FFF3CD; color: #856404; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">Pending Approval</span>
+            {% elif res.status == 'Approved' %}
+                <span style="background: #D4EDDA; color: #155724; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">Approved</span>
+            {% else %}
+                <span style="background: #F8D7DA; color: #721C24; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">Declined</span>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div style="text-align: center; padding: 4rem; background: #FCFAFA; border-radius: 10px; border: 1px dashed var(--border);">
+        <p style="font-size: 1.2rem; color: var(--text-muted);">You haven't reserved any rooms yet.</p>
+        <a href="{% url 'search_rooms' %}" style="color: var(--primary); font-weight: 600; text-decoration: none;">Start searching for rooms &rarr;</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

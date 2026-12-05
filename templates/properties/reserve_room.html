@@ -1,0 +1,21 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Reserve Room — DormSweetDorm{% endblock %}
+
+{% block content %}
+<div style="text-align: center; max-width: 500px; margin: 0 auto;">
+    <h2 style="color: var(--primary);">Reserve {{ room.room_name }}</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Are you sure you want to send a reservation request for this room? The landlord will contact you soon to confirm the details.</p>
+    
+    <div style="background: #FCFAFA; padding: 1.5rem; border-radius: 10px; border: 1px solid var(--border); text-align: left; margin-bottom: 2rem;">
+        <p><strong>Room:</strong> {{ room.room_name }}</p>
+        <p><strong>House:</strong> {{ room.house.house_name }}</p>
+        <p><strong>Price:</strong> ₱{{ room.monthly_price }} / month</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" style="width: 100%; padding: 12px;">Confirm Reservation</button>
+    </form>
+    <p style="margin-top: 1.5rem;"><a href="{% url 'room_detail' room.id %}" style="color: var(--text-muted); text-decoration: none;">Cancel</a></p>
+</div>
+{% endblock %}
