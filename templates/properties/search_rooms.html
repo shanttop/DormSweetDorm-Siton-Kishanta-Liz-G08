@@ -1,5 +1,6 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Search Rooms — DormSweetDorm{% endblock %}
+
 {% block content %}
 <style>
     .container { max-width: 1100px !important; }
@@ -73,7 +74,7 @@
                     </p>
                     <p class="room-price">₱{{ room.monthly_price }} <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">/ month</span></p>
                 </div>
-                <a href="#" class="btn-view">View Details</a>
+                <a href="{% url 'room_detail' room.id %}" class="btn-view">View Details</a>
             </div>
             {% empty %}
             <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; background: #FCFAFA; border-radius: 10px; border: 1px dashed var(--border);">

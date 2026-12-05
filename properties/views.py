@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import models, transaction
-from .models import BoardingHouse, Room, Amenity, RoomPhoto
+from .models import BoardingHouse, Room, Amenity, RoomPhoto, Reservation
 from .forms import BoardingHouseForm, RoomForm, RoomPhotoForm
 
 def is_landlord(user):
@@ -174,3 +174,31 @@ def search_rooms(request):
         'barangay': barangay, 'max_price': max_price, 'selected_amenities': [int(a) for a in amenity_ids],
     }
     return render(request, 'properties/search_rooms.html', context)
+
+@login_required
+def room_detail(request, room_id):
+    if request.user.role != 'Student':
+        return redirect('dashboard_redirect')
+    room = get_object_or_404(Room, id=room_id, status='Available', house__status='Active')
+    return render(request, 'properties/room_detail.html', {'room': room})
+
+@login_required
+def reserve_room(request, room_id):
+    if request.user.role != 'Student':
+        return redirect('dashboard_redirect')
+    
+    room = get_object_or_404(Room, id=room_id, status='Available', house__status='Active')
+    
+    if request.method == 'POST':
+        Reservation.objects.create(student=request.user, room=room)
+        messages.success(request, f'Reservation request sent to the landlord for {room.room_name}!')
+        return redirect('my_reservations')
+    
+    return render(request, 'properties/reserve_room.html', {'room': room})
+
+@login_required
+def my_reservations(request):
+    if request.user.role != 'Student':
+        return redirect('dashboard_redirect')
+    reservations = Reservation.objects.filter(student=request.user).select_related('room', 'room__house')
+    return render(request, 'properties/my_reservations.html', {'reservations': reservations})

@@ -1,0 +1,73 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ room.room_name }} — DormSweetDorm{% endblock %}
+
+{% block content %}
+<style>
+    .detail-container { max-width: 900px; margin: 0 auto; }
+    .back-link { display: inline-block; margin-bottom: 1.5rem; color: var(--text-muted); text-decoration: none; }
+    .back-link:hover { color: var(--primary); }
+    .room-header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end; }
+    .room-title { font-size: 2.2rem; color: var(--primary); margin: 0 0 0.5rem 0; }
+    .room-price { font-size: 1.8rem; font-weight: 700; color: var(--text-main); margin: 0; }
+    .room-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .info-block { background: #FCFAFA; padding: 1.5rem; border-radius: 10px; border: 1px solid var(--border); }
+    .info-block h3 { color: var(--primary); margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem; }
+    .info-block p { margin: 0.5rem 0; color: var(--text-main); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .gallery img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .btn-reserve { background: var(--primary); color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; margin-top: 1rem; transition: background 0.3s; }
+    .btn-reserve:hover { background: var(--primary-hover); }
+</style>
+
+<div class="detail-container">
+    <a href="{% url 'search_rooms' %}" class="back-link">&larr; Back to Search Results</a>
+    
+    <div class="room-header">
+        <div>
+            <h1 class="room-title">{{ room.room_name }}</h1>
+            <p style="margin: 0; color: var(--text-muted);">{{ room.house.house_name }} | {{ room.house.barangay }}</p>
+        </div>
+        <p class="room-price">₱{{ room.monthly_price }} <span style="font-size: 1rem; font-weight: normal; color: var(--text-muted);">/ month</span></p>
+    </div>
+
+    <div class="room-grid">
+        <div class="info-block">
+            <h3>Room Information</h3>
+            <p><strong>Capacity:</strong> {{ room.capacity }} person(s)</p>
+            <p><strong>Status:</strong> {{ room.status }}</p>
+            <p><strong>Description:</strong> {{ room.description|default:"No description provided." }}</p>
+        </div>
+        
+        <div class="info-block">
+            <h3>Location & Amenities</h3>
+            <p><strong>Address:</strong> {{ room.house.address }}, {{ room.house.barangay }}</p>
+            <p><strong>Amenities:</strong> 
+                {% for amenity in room.amenities.all %}
+                    {{ amenity.amenity_name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    None listed
+                {% endfor %}
+            </p>
+            {% if room.house.curfew_time %}
+            <p><strong>Curfew:</strong> {{ room.house.curfew_time|time:"g:i A" }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Photo Gallery -->
+    <h3 style="color: var(--primary); margin-top: 3rem; margin-bottom: 1rem;">Room Photos</h3>
+    {% if room.photos.all %}
+    <div class="gallery">
+        {% for photo in room.photos.all %}
+            <img src="{{ photo.image.url }}" alt="Photo of {{ room.room_name }}">
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic;">No photos uploaded for this room yet.</p>
+    {% endif %}
+
+    <div style="text-align: center; margin-top: 3rem;">
+        <a href="{% url 'reserve_room' room.id %}" class="btn-reserve">Reserve This Room</a>
+    </div>
+</div>
+{% endblock %}
