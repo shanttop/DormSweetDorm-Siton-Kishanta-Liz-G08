@@ -23,7 +23,7 @@
 
     .action-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr; 
         gap: 1.5rem;
         margin-top: 2rem;
     }
@@ -112,16 +112,16 @@
         <div class="action-subtitle">Coming Soon</div>
     </a>
 
-    <!-- Inquiries Card -->
-    <a href="#" class="action-card">
+    <!-- Reservations Card (Updated from Inquiries) -->
+    <a href="{% url 'my_reservations' %}" class="action-card">
         <div class="action-icon">
             <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                 <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
         </div>
-        <div class="action-title">My Inquiries</div>
-        <div class="action-subtitle">Module 5 (Coming Soon)</div>
+        <div class="action-title">My Reservations</div>
+        <div class="action-subtitle">View your requests</div>
     </a>
 
     <!-- Profile Card -->
