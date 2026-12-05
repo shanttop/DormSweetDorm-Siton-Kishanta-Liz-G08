@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}DormSweetDorm{% endblock %}</title>
-    <!-- Google Fonts for a modern look -->
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
-        
         :root {
             --primary: #C96C5F;      
             --bg-color: #F9F6F4;     
@@ -31,7 +33,6 @@
             color: var(--text-main);
         }
 
-        /* Navigation */
         nav { 
             background-color: var(--card-bg); 
             padding: 1.2rem 2rem; 
@@ -58,20 +59,13 @@
             letter-spacing: 0.5px;
         }
 
-        /* Main Container - Widened to 1100px for all pages */
         .container { 
-            max-width: 1100px; /* Changed from 500px to 1100px */
+            max-width: 1100px;
             margin: 4rem auto; 
             background: var(--card-bg); 
             padding: 2.5rem; 
             border-radius: 12px; 
             box-shadow: 0 8px 24px rgba(201, 108, 95, 0.1);
-        }
-
-        /* Keep login/register forms narrow inside the wide container */
-        form:not(.search-form) {
-            max-width: 500px;
-            margin: 0 auto;
         }
 
         h2 {
@@ -82,7 +76,12 @@
             margin-bottom: 1.5rem;
         }
 
-        /* Form Elements */
+        form {
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
         form p { margin-bottom: 1.2rem; }
         
         label {
@@ -117,7 +116,6 @@
             margin-top: 0.3rem;
         }
 
-        /* Buttons */
         button { 
             width: 100%;
             background-color: var(--primary); 
@@ -140,11 +138,6 @@
             box-shadow: 0 6px 15px rgba(201, 108, 95, 0.3);
         }
 
-        button:active {
-            transform: translateY(0);
-        }
-
-        
         .messages { list-style: none; padding: 0; margin-bottom: 1.5rem; }
         .messages li { 
             padding: 1rem; 
@@ -157,7 +150,6 @@
         .messages .error { background: var(--error-bg); color: var(--error-text); }
         .messages .info { background: #E2E3E5; color: #383D41; }
 
-        /* Error Lists */
         .errorlist { 
             color: var(--error-text); 
             list-style: none; 
@@ -169,19 +161,32 @@
         p a { color: var(--primary); text-decoration: none; font-weight: 500; }
         p a:hover { text-decoration: underline; }
 
-        
         input[type="radio"] {
             width: auto;
             margin-right: 8px;
         }
 
         ul { padding-left: 0; list-style-type: none; } 
+
+        /* Password Toggle Icon Styling */
+        .password-toggle-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+        .password-toggle-icon:hover {
+            color: var(--primary);
+        }
     </style>
 </head>
 <body>
     <nav>
         <div>
-            <!-- Logo now redirects to dashboard if logged in -->
             <a href="{% if user.is_authenticated %}{% url 'dashboard_redirect' %}{% else %}/{% endif %}" class="brand">DormSweetDorm</a>
         </div>
         <div>
@@ -206,5 +211,39 @@
 
         {% block content %}{% endblock %}
     </div>
+
+    <!-- JavaScript to add the FontAwesome Eye Icon -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const passwordInputs = document.querySelectorAll('input[type="password"]');
+            
+            passwordInputs.forEach(function(input) {
+                const wrapper = document.createElement('div');
+                wrapper.style.position = 'relative';
+                input.parentNode.insertBefore(wrapper, input);
+                wrapper.appendChild(input);
+                
+                input.style.paddingRight = '40px';
+
+                const toggleBtn = document.createElement('i');
+                // "Open Eye" (far fa-eye)
+                toggleBtn.className = 'fa-solid fa-eye password-toggle-icon';
+                toggleBtn.title = "Toggle password visibility";
+
+                toggleBtn.addEventListener('click', function() {
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        // "Closed Eye" (far fa-eye-slash)
+                        toggleBtn.className = 'fa-solid fa-eye-slash password-toggle-icon';
+                    } else {
+                        input.type = 'password';
+                        toggleBtn.className = 'fa-solid fa-eye password-toggle-icon';
+                    }
+                });
+
+                wrapper.appendChild(toggleBtn);
+            });
+        });
+    </script>
 </body>
 </html>
