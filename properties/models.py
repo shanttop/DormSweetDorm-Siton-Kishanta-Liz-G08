@@ -4,7 +4,6 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 
 class Amenity(models.Model):
     amenity_name = models.CharField(max_length=50, unique=True)
-
     def __str__(self):
         return self.amenity_name
 
@@ -22,6 +21,9 @@ class BoardingHouse(models.Model):
     house_rules = models.TextField(blank=True, null=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Active')
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    # NEW FIELD: Cover Photo for the Boarding House
+    cover_photo = models.ImageField(upload_to='house_photos/', blank=True, null=True)
 
     def __str__(self):
         return self.house_name
